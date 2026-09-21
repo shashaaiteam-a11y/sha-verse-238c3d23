@@ -31,6 +31,8 @@ export const PushBridge = () => {
 
     let cancelled = false;
     let inFlight = false;
+    let attempts = 0;
+    const MAX_ATTEMPTS = 4;
     let retryTimer: ReturnType<typeof setTimeout> | null = null;
 
     const clearRetry = () => {
@@ -61,12 +63,18 @@ export const PushBridge = () => {
         }
 
         if (result.status === 'error') {
+          attempts += 1;
+          if (attempts >= MAX_ATTEMPTS) {
+            console.info('[push] registration failed, giving up:', result.message);
+            return;
+          }
+          // Bounded exponential backoff. Online/visibility events below still
+          // provide recovery after longer outages or app resume.
+          const delay = 5000 * 2 ** (attempts - 1);
           console.info('[push] registration error, will retry:', result.message);
-          // Keep a bounded delayed retry, while online/visibility events below
-          // provide additional recovery after longer outages or app resume.
           retryTimer = setTimeout(() => {
             void tryRegister();
-          }, 5000);
+          }, delay);
           return;
         }
 
@@ -77,10 +85,14 @@ export const PushBridge = () => {
     };
 
     const onOnline = () => {
+      attempts = 0;
       void tryRegister();
     };
     const onVisibilityChange = () => {
-      if (document.visibilityState === 'visible') void tryRegister();
+      if (document.visibilityState === 'visible') {
+        attempts = 0;
+        void tryRegister();
+      }
     };
 
     void tryRegister();
