@@ -46,13 +46,23 @@ export const useVideoLike = (videoId?: string) => {
       }
     },
   });
-  const toggle = (kind: 'like' | 'dislike') => {
+  const toggle = async (kind: 'like' | 'dislike') => {
     if (queryClient.isMutating({ mutationKey })) return;
-    if (userId && (!liked.isSuccess || !disliked.isSuccess)) { toast.error('Reaction status unavailable. Please retry.'); return; }
-    mutation.mutate((kind === 'like' ? liked.data : disliked.data) ? null : kind);
+    let current = kind === 'like' ? liked.data : disliked.data;
+    // Status still loading (fast taps / Shorts swipes): resolve it first
+    // instead of rejecting the tap.
+    if (userId && (!liked.isSuccess || !disliked.isSuccess)) {
+      const [likeRes, dislikeRes] = await Promise.all([liked.refetch(), disliked.refetch()]);
+      if (likeRes.isError || dislikeRes.isError) {
+        toast.error('Reaction status unavailable. Please retry.');
+        return;
+      }
+      current = kind === 'like' ? likeRes.data : dislikeRes.data;
+    }
+    mutation.mutate(current ? null : kind);
   };
   return { isLiked: !!userId && (liked.data ?? false), isDisliked: !!userId && (disliked.data ?? false),
-    toggleLike: { mutate: () => toggle('like'), isPending: pending },
-    toggleDislike: { mutate: () => toggle('dislike'), isPending: pending },
+    toggleLike: { mutate: () => { void toggle('like'); }, isPending: pending },
+    toggleDislike: { mutate: () => { void toggle('dislike'); }, isPending: pending },
   };
 };

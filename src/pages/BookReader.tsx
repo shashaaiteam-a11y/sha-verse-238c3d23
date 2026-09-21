@@ -1036,10 +1036,10 @@ const BookReader = () => {
           showControls ? "top-14" : "top-0",
           showControls
             ? showNativeReaderAd
-              ? "bottom-[34rem] sm:bottom-[32rem]"
+              ? "bottom-[15rem] sm:bottom-[14rem]"
               : "bottom-24 sm:bottom-20"
             : showNativeReaderAd
-              ? "bottom-[26rem]"
+              ? "bottom-[10rem]"
               : "bottom-0"
         )}
       >
@@ -1224,7 +1224,7 @@ const BookReader = () => {
             <NativeAdSlot
               placement="BS_READER_01"
               slotKey={`reader-${book.id}-page-${displayPage}`}
-              height={420}
+              height={120}
               onStateChange={(state) => {
                 if (state === "failed") setNativeAdPage(null);
               }}

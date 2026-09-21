@@ -38,6 +38,17 @@ const listeners = new Map<string, Set<SlotListener>>();
 const placementBackoff = new Map<NativePlacementId, { attempts: number; nextAt: number }>();
 
 let inFlight = 0;
+const retryTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
+/** Re-attempts a deferred slot once capacity or the backoff window frees up. */
+function scheduleRetry(slotId: string, placement: NativePlacementId, delay: number) {
+  if (retryTimers.has(slotId)) return;
+  const timer = setTimeout(() => {
+    retryTimers.delete(slotId);
+    void requestSlot(slotId, placement);
+  }, Math.min(Math.max(delay, 1_000), MAX_BACKOFF_MS));
+  retryTimers.set(slotId, timer);
+}
 let initPromise: Promise<void> | null = null;
 let eventsBound = false;
 
@@ -160,8 +171,15 @@ export async function requestSlot(slotId: string, placement: NativePlacementId):
   }
 
   const backoff = placementBackoff.get(placement);
-  if (backoff && now < backoff.nextAt) return;
-  if (inFlight >= MAX_CONCURRENT_LOADS) return;
+  if (backoff && now < backoff.nextAt) {
+    scheduleRetry(slotId, placement, backoff.nextAt - now);
+    return;
+  }
+  if (inFlight >= MAX_CONCURRENT_LOADS) {
+    // Queue behind the in-flight loads instead of silently dropping the slot.
+    scheduleRetry(slotId, placement, 2_000);
+    return;
+  }
 
   const record: SlotRecord = existing ?? {
     placement,
@@ -198,6 +216,11 @@ export async function updateSlotBounds(
 }
 
 export async function releaseSlot(slotId: string): Promise<void> {
+  const timer = retryTimers.get(slotId);
+  if (timer) {
+    clearTimeout(timer);
+    retryTimers.delete(slotId);
+  }
   const record = slots.get(slotId);
   if (record?.state === "loading") inFlight = Math.max(0, inFlight - 1);
   slots.delete(slotId);

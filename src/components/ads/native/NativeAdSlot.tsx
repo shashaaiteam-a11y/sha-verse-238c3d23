@@ -12,6 +12,10 @@ import {
 import { installNativeAdAnalytics } from "@/lib/ads/native/analytics";
 import { PLACEMENT_HEIGHT, type NativePlacementId } from "@/lib/ads/native/placements";
 
+/** Reserved zones for the sticky header and fixed bottom bars (CSS px). */
+const SAFE_TOP_PX = 64;
+const SAFE_BOTTOM_PX = 72;
+
 interface NativeAdSlotProps {
   placement: NativePlacementId;
   /** Stable key so realtime list updates never recycle an ad into a new spot. */
@@ -62,9 +66,11 @@ const NativeAdSlot = ({ placement, slotKey, className, height, onStateChange }: 
       const el = containerRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
+      // Keep the native overlay clear of the sticky app header and the fixed
+      // bottom navigation / input bars: hide it as soon as it would intrude.
       const visible =
-        rect.bottom > 0 &&
-        rect.top < window.innerHeight &&
+        rect.top >= SAFE_TOP_PX &&
+        rect.bottom <= window.innerHeight - SAFE_BOTTOM_PX &&
         rect.width > 0 &&
         rect.height > 0;
       const signature = `${Math.round(rect.left)}|${Math.round(rect.top)}|${Math.round(rect.width)}|${Math.round(rect.height)}|${visible}`;
@@ -99,8 +105,9 @@ const NativeAdSlot = ({ placement, slotKey, className, height, onStateChange }: 
   }, [supported, state, slotId]);
 
   if (!supported) return null;
-  // No fill / error: collapse completely, never show a fake ad.
-  if (state === "failed") return null;
+  // Only occupy layout once a real ad is attached. Idle/loading/failed slots
+  // collapse completely so no empty grey box is ever shown.
+  if (state !== "loaded") return null;
 
   const reserved = height ?? PLACEMENT_HEIGHT[placement];
 
