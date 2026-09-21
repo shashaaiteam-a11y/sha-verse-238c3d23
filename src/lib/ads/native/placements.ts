@@ -39,7 +39,7 @@ export const PLACEMENT_HEIGHT: Record<NativePlacementId, number> = {
   BS_GRID_01: 220,
   BS_DETAIL_01: 110,
   BS_DETAIL_02: 280,
-  BS_READER_01: 420,
+  BS_READER_01: 120,
   GR_TOP_01: 120,
   GR_LIST_01: 120,
   GR_POST_01: 240,
