@@ -9,7 +9,7 @@ const corsHeaders = {
 // Input validation constants
 const MAX_MESSAGE_LENGTH = 10000;
 const MAX_MESSAGES = 50;
-const ALLOWED_ROLES = ["user", "assistant", "system"];
+const ALLOWED_ROLES = ["user", "assistant"];
 
 // Validate message structure
 function validateMessages(messages: unknown): { valid: boolean; error?: string } {
