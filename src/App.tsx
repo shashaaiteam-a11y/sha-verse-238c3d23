@@ -253,6 +253,9 @@ const App = () => (
                       <Routes>
                         <Route path="/auth" element={withSuspense(Auth)} />
                         <Route path="/offline" element={withSuspense(OfflinePage)} />
+                        {import.meta.env.DEV && (
+                          <Route path="/__crash-test" element={<CrashTestRoute />} />
+                        )}
                         {/* Module roots are rendered by the keep-alive shell; slots keep the router matched */}
                         <Route
                           path="/"

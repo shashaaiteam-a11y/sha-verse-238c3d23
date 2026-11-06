@@ -4,6 +4,7 @@ import App from "./App.tsx";
 import "./index.css";
 import { initAdMob } from "./lib/ads/nativeAdMob";
 import StartupSplash from "./components/StartupSplash";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { registerServiceWorker } from "./lib/pwa/registerServiceWorker";
 
 // Initialize AdMob on native platforms (no-op on web).
