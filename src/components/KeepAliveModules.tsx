@@ -1,8 +1,19 @@
 import { ReactNode, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Loader2 } from "lucide-react";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { moduleStack, MODULE_ROOTS } from "@/lib/navigation/moduleStack";
 import { ModuleVisibilityProvider } from "@/lib/navigation/moduleVisibility";
+
+// Human-readable labels for the per-module error containment fallbacks.
+const MODULE_LABELS: Record<string, string> = {
+  "/": "Home",
+  "/movion": "Movion",
+  "/novachat": "NovaChat",
+  "/bookshelf": "Bookshelf",
+  "/groups": "Groups",
+  "/profile": "Profile",
+};
 
 /**
  * KeepAliveModules
