@@ -237,7 +237,9 @@ export const KeepAliveModules = ({ modules }: KeepAliveModulesProps) => {
             style={{ display: m.path === activePath ? undefined : "none" }}
           >
             <ModuleVisibilityProvider isVisible={m.path === activePath}>
-              <Suspense fallback={<LayerLoader />}>{m.element}</Suspense>
+              <ErrorBoundary contextLabel={MODULE_LABELS[m.path] ?? m.path}>
+                <Suspense fallback={<LayerLoader />}>{m.element}</Suspense>
+              </ErrorBoundary>
             </ModuleVisibilityProvider>
           </div>
         ))}
