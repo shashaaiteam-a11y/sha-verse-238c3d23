@@ -16,7 +16,11 @@ registerServiceWorker();
 
 createRoot(document.getElementById("root")!).render(
   <HelmetProvider>
-    <StartupSplash />
-    <App />
+    {/* Root-level safety net: if the app itself crashes, show a recovery card
+        instead of an unmountable blank screen. */}
+    <ErrorBoundary contextLabel="SHA-VERSE">
+      <StartupSplash />
+      <App />
+    </ErrorBoundary>
   </HelmetProvider>
 );
