@@ -44,6 +44,7 @@ import { Loader2 } from "lucide-react";
 import { ThemeProvider } from "next-themes";
 import { SwipeWrapper } from "./components/SwipeWrapper";
 import { KeepAliveModules } from "./components/KeepAliveModules";
+import { RouteErrorBoundary } from "./components/ErrorBoundary";
 import { AppBackButtonHandler } from "./components/AppBackButtonHandler";
 import { useAuth } from "./contexts/AuthContext";
 import { AdProvider } from "./contexts/AdContext";
@@ -153,12 +154,21 @@ const RouteLoader = () => (
   </div>
 );
 
-// 🚀 Wrapper to add Suspense to each route
+// 🚀 Wrapper to add an error boundary + Suspense to each route: a render error
+// on one page shows a recovery card on that page only — never a blank app.
 const withSuspense = (Component: React.ComponentType) => (
-  <Suspense fallback={<RouteLoader />}>
-    <Component />
-  </Suspense>
+  <RouteErrorBoundary>
+    <Suspense fallback={<RouteLoader />}>
+      <Component />
+    </Suspense>
+  </RouteErrorBoundary>
 );
+
+// Dev-only crash test page: throws during render so error containment can be
+// verified in a real browser. Never included in production builds.
+const CrashTestRoute = () => {
+  throw new Error("Intentional render crash (/__crash-test)");
+};
 
 // Movion is live for everyone when the switch is ON, otherwise admins only.
 const withMovionGate = (node: React.ReactNode) =>
@@ -243,6 +253,9 @@ const App = () => (
                       <Routes>
                         <Route path="/auth" element={withSuspense(Auth)} />
                         <Route path="/offline" element={withSuspense(OfflinePage)} />
+                        {import.meta.env.DEV && (
+                          <Route path="/__crash-test" element={withSuspense(CrashTestRoute)} />
+                        )}
                         {/* Module roots are rendered by the keep-alive shell; slots keep the router matched */}
                         <Route
                           path="/"
