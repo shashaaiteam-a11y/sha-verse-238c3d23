@@ -44,6 +44,7 @@ import { Loader2 } from "lucide-react";
 import { ThemeProvider } from "next-themes";
 import { SwipeWrapper } from "./components/SwipeWrapper";
 import { KeepAliveModules } from "./components/KeepAliveModules";
+import { RouteErrorBoundary } from "./components/ErrorBoundary";
 import { AppBackButtonHandler } from "./components/AppBackButtonHandler";
 import { useAuth } from "./contexts/AuthContext";
 import { AdProvider } from "./contexts/AdContext";
