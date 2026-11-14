@@ -8,3 +8,4 @@
 - One approved change at a time; before touching a shared file (used by 2+ modules), map every consumer and test each after the change.
 - Never modify unrelated modules, global CSS, DB/RLS, or business logic for a module-specific issue.
 - After any change: run `npx tsgo --noEmit -p tsconfig.app.json` and `npm run build` with real exit codes before declaring done.
+- Module boundaries: keep direct feature-to-feature imports out of `src/modules/*` and `src/movion`; put intentional shared behavior behind shared contracts and cover these boundaries with `src/lib/architecture/moduleBoundary.test.ts`. Why: prevent accidental direct coupling while preserving deliberate app-wide services.
