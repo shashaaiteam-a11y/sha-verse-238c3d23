@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Book } from "@/hooks/useBooks";
 import { useEffect, useCallback, useMemo } from "react";
 import { BOOK_PUBLIC_COLUMNS, HIDE_SEED_BOOKS, SEED_BOOK_URL } from "@/lib/constants/bookshelf";
-import { excludeSeedBooks, filterSeedBooks } from "@/modules/bookshelf/lib/seedFilter";
+import { excludeSeedBooks, filterSeedBooks } from "@/modules/bookshelf/api";
 
 /**
  * Returns the set of "seed-only" author channel IDs — channels whose books are
