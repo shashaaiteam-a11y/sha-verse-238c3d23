@@ -7,7 +7,7 @@ This is a source-level map, not a claim that the features are fully independent.
 | Feature | Route entry / owner | Current implementation locations | Important shared connections |
 |---|---|---|---|
 | Home | `src/modules/home/pages/Home.tsx` | `src/pages/Home.tsx`, `src/hooks/useFeed.ts`, `src/components/` feed and story components | Shared profiles, posts, stories, relationships; Home also aggregates content from other areas. |
-| Movion | `src/modules/movion/pages/*` | `src/pages/Movion.tsx` composes the route from `src/movion/`; Movion still consumes feature-specific hooks from `src/hooks/` and UI from `src/components/` | Shared auth and database client; video/channel/social data. |
+| Movion | `src/modules/movion/pages/*` | `src/pages/Movion.tsx` composes the route from `src/movion/`; Movion still consumes feature-specific hooks from `src/hooks/` and UI from `src/components/`; `src/modules/movion/api.ts` exposes stable shared UI for legacy pages | Shared auth and database client; video/channel/social data. |
 | NovaChat | `src/modules/novachat/pages/NovaChat.tsx` | `src/pages/NovaChat.tsx`, `src/components/novachat/`, `src/hooks/useNovaChat.ts` | Shared auth/query infrastructure and server AI function. |
 | Bookshelf | `src/modules/bookshelf/pages/*` | `src/pages/` reader/book pages, `src/components/bookshelf/`, `src/hooks/useBooks.ts` and related hooks; `src/modules/bookshelf/api.ts` is its side-effect-free helper contract | Shared auth/database/storage and social/channel data. |
 | Groups | `src/modules/groups/pages/*` | `src/pages/Group*.tsx`, `src/components/groups/`, `src/hooks/useGroup*.ts` | Shared auth, memberships, posts, messages and reactions. |

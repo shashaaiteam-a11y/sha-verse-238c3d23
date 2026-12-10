@@ -17,7 +17,7 @@ import {
   Plus,
   MoreVertical
 } from "lucide-react";
-import { MovionHeader } from "@/components/movion/MovionHeader";
+import { MovionHeader } from "@/modules/movion/api";
 import { useWatchHistory, useClearHistory } from "@/hooks/useWatchHistory";
 import { useWatchLater, useClearWatchLater } from "@/hooks/useWatchLater";
 import { useSavedVideos } from "@/hooks/useSavedVideos";

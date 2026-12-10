@@ -22,7 +22,7 @@ import {
   Users,
   Play
 } from "lucide-react";
-import { MovionHeader } from "@/components/movion/MovionHeader";
+import { MovionHeader } from "@/modules/movion/api";
 import { usePendingChannels, useApproveChannel, useRejectChannel } from "@/hooks/useChannelApproval";
 import { usePendingVideoRequests, useApproveVideoRequest, useRejectVideoRequest } from "@/hooks/useVideoManagement";
 import { useCopyrightClaims, useResolveCopyrightClaim } from "@/hooks/useCopyrightSystem";
